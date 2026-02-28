@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Garbage Monitoring System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .login-container h2 {
+            margin-bottom: 20px;
+            color: #2e7d32;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .btn-login:hover {
+            background-color: #1b5e20;
+        }
+
+        #error-msg {
+            color: red;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Responsive Login */
+        @media (max-width: 480px) {
+            .login-container {
+                margin: 40px 15px;
+                padding: 20px;
+            }
+
+            .login-container h2 {
+                font-size: 1.2rem;
+            }
+
+            .btn-login {
+                font-size: 15px;
+                padding: 14px;
+            }
+
+            .header-container {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                padding: 10px;
+            }
+
+            .header-container h1 {
+                font-size: 1rem;
+                width: 100%;
+                text-align: center;
+                order: -1;
+            }
+
+            .header-container .logo {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-container">
+            <img src="assets/tn_gov_logo.png" alt="TN Gov" class="logo left-logo">
+            <h1>Admin Portal - Login</h1>
+            <img src="assets/madurai_corp_logo.png" alt="Madurai Corp" class="logo right-logo">
+        </div>
+    </header>
+
+    <div class="login-container">
+        <h2>Admin Login</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="admin_email">Admin Email</label>
+                <input type="email" id="admin_email" name="admin_email" required placeholder="admin@example.com">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter Password">
+            </div>
+            <button type="submit" class="btn-login">Login</button>
+            <p id="error-msg">Invalid Admin Email or Password</p>
+        </form>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">Authenticating...</div>
+
+    <script type="module">
+        import { auth } from './js/firebase-config.js';
+        import { signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+
+        const errorMsg = document.getElementById('error-msg');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+
+        // Check if already logged in
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                window.location.href = 'admin-dashboard.html';
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById('admin_email').value.trim();
+            const password = document.getElementById('password').value;
+
+            errorMsg.style.display = 'none';
+            loadingOverlay.style.display = 'flex';
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                window.location.href = 'admin-dashboard.html';
+            } catch (error) {
+                loadingOverlay.style.display = 'none';
+                console.error('Login error:', error.code, error.message);
+
+                if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+                    errorMsg.textContent = 'Invalid Admin Email or Password.';
+                } else if (error.code === 'auth/too-many-requests') {
+                    errorMsg.textContent = 'Too many failed attempts. Try again later.';
+                } else {
+                    errorMsg.textContent = 'Login failed. Please try again.';
+                }
+
+                errorMsg.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+
+</html>

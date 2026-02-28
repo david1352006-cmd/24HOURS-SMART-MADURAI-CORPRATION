@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garbage Cleaning & Monitoring System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- 1. Splash / Loading Page -->
+        <section id="splash-page" class="page active">
+            <div class="splash-container">
+                <div class="logo-group">
+                    <img src="assets/tn_gov_logo.png" alt="TN Gov" class="logo left-logo">
+                    <img src="assets/madurai_corp_logo.png" alt="Madurai Corp" class="logo right-logo">
+                </div>
+                <h1 class="splash-title" data-i18n="app_title">Garbage Cleaning & Monitoring System</h1>
+                <div class="loader"></div>
+            </div>
+        </section>
+
+        <!-- 2. Language Selection Page -->
+        <section id="language-page" class="page hidden">
+            <div class="container center-content">
+                <h2 class="title" data-i18n="choose_language">Choose Language / மொழியை தேர்ந்தெடுக்கவும்</h2>
+                <p class="subtitle" data-i18n="lang_sub">Select your preferred language to continue</p>
+                <div class="button-group-vertical">
+                    <button class="btn btn-primary btn-large" onclick="setLanguage('ta')">தமிழ் (Tamil)</button>
+                    <button class="btn btn-secondary btn-large" onclick="setLanguage('en')">English</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. User Registration Page -->
+        <section id="register-page" class="page hidden">
+            <header class="app-header">
+                <h2 data-i18n="register_title">User Registration</h2>
+            </header>
+            <div class="container main-content">
+                <div class="card form-card">
+                    <form id="registerForm" novalidate>
+                        <div class="form-group">
+                            <label for="fullName" data-i18n="full_name">Full Name *</label>
+                            <input type="text" id="fullName" class="form-control" required
+                                placeholder="Enter your full name">
+                            <span class="error-message" id="nameError" data-i18n="name_req_error">Name is
+                                required</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="mobileNumber" data-i18n="mobile_number">Mobile Number *</label>
+                            <input type="tel" id="mobileNumber" class="form-control" pattern="[0-9]{10}" maxlength="10"
+                                required placeholder="10-digit mobile number">
+                            <span class="error-message" id="mobileError" data-i18n="mobile_error">Must be exactly 10
+                                numeric digits</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="address" data-i18n="address">Address *</label>
+                            <textarea id="address" class="form-control" rows="3" required
+                                placeholder="Enter your complete address"></textarea>
+                            <span class="error-message" id="addressError" data-i18n="address_req_error">Address is
+                                required</span>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" data-i18n="submit_btn">Register &
+                            Continue</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Complaint Upload Page -->
+        <section id="complaint-page" class="page hidden">
+            <header class="app-header">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2 data-i18n="complaint_title" style="margin: 0;">Register Complaint</h2>
+                    <button class="btn" onclick="navigate('history-page')"
+                        style="background: rgba(255,255,255,0.2); color: white; padding: 0.4rem 0.8rem; font-size: 0.8rem;"
+                        data-i18n="my_history">My History</button>
+                </div>
+            </header>
+            <div class="container main-content">
+                <div class="card form-card">
+                    <form id="complaintForm" novalidate>
+                        <div class="form-group">
+                            <label data-i18n="upload_image">Upload Image (Required) *</label>
+                            <div class="camera-upload-group">
+                                <div class="file-upload-wrapper" style="flex: 1;">
+                                    <input type="file" id="cameraCapture" class="file-input" accept="image/*"
+                                        capture="environment">
+                                    <div class="file-upload-ui btn btn-primary btn-block">📷 <span
+                                            data-i18n="take_photo">Take Photo</span></div>
+                                </div>
+                                <div class="file-upload-wrapper" style="flex: 1;">
+                                    <input type="file" id="imageUpload" class="file-input"
+                                        accept="image/jpeg, image/png">
+                                    <div class="file-upload-ui btn btn-outline btn-block">🖼️ <span
+                                            data-i18n="choose_gallery">Gallery</span></div>
+                                </div>
+                            </div>
+                            <img id="imagePreview" class="preview-media hidden" alt="Image Preview">
+                            <span class="error-message" id="imageError" data-i18n="image_req_error">An image is
+                                required.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="videoUpload" data-i18n="upload_video">Upload Video (Optional)</label>
+                            <div class="file-upload-wrapper">
+                                <input type="file" id="videoUpload" class="file-input" accept="video/mp4">
+                                <div class="file-upload-ui btn btn-outline btn-block" data-i18n="choose_video">Choose
+                                    Video</div>
+                            </div>
+                            <video id="videoPreview" class="preview-media hidden" controls></video>
+                            <p class="help-text" data-i18n="file_limit_text">Max File Size: 1MB | Formats: JPG, PNG,
+                                MP4</p>
+                            <span class="error-message" id="fileSizeError" data-i18n="file_size_error">File must be
+                                under 1MB!</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description" data-i18n="description">Description *</label>
+                            <textarea id="description" class="form-control" rows="3" required
+                                placeholder="Describe the issue..."></textarea>
+                            <span class="error-message" id="descError" data-i18n="desc_req_error">Description is
+                                required</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="location" data-i18n="location">Garbage Location *</label>
+                            <div class="input-group">
+                                <input type="text" id="location" class="form-control" required
+                                    placeholder="Enter location manually or auto-detect">
+                                <button type="button" class="btn btn-secondary" id="getLocationBtn"
+                                    data-i18n="auto_detect">Auto-Detect</button>
+                            </div>
+                            <span class="error-message" id="locError" data-i18n="loc_req_error">Location is
+                                required</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block" data-i18n="submit_complaint">Submit
+                            Complaint</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5 & 6. Confirmation Page & Emergency Contacts -->
+        <section id="confirmation-page" class="page hidden">
+            <header class="app-header">
+                <h2 data-i18n="status_title">Complaint Status</h2>
+            </header>
+            <div class="container main-content">
+                <div class="card success-card">
+                    <div class="success-icon">✓</div>
+                    <h3 class="success-text" data-i18n="success_message">Your complaint was registered successfully. We
+                        will take action within 12 hours.</h3>
+                    <div class="complaint-id-box">
+                        <span data-i18n="complaint_id_label">Complaint ID</span>
+                        <h2 id="displayComplaintId">GCMS-XXXXX</h2>
+                    </div>
+                </div>
+
+                <div class="emergency-section">
+                    <h3 class="section-title" data-i18n="emergency_contact">Emergency Contacts</h3>
+                    <div class="grid-cards">
+                        <!-- Cleaning Dept -->
+                        <div class="contact-card">
+                            <div class="contact-info">
+                                <h4 data-i18n="dept_cleaning">Cleaning Department</h4>
+                                <p>1800-425-4355</p>
+                            </div>
+                            <a href="tel:18004254355" class="btn btn-call"><svg viewBox="0 0 24 24" width="20"
+                                    height="20" stroke="currentColor" stroke-width="2" fill="none">
+                                    <path
+                                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                                    </path>
+                                </svg> <span data-i18n="call_btn_text">Call</span></a>
+                        </div>
+                        <!-- Medical Emergency -->
+                        <div class="contact-card">
+                            <div class="contact-info">
+                                <h4 data-i18n="dept_medical">Medical Emergency</h4>
+                                <p>108</p>
+                            </div>
+                            <a href="tel:108" class="btn btn-call"><svg viewBox="0 0 24 24" width="20" height="20"
+                                    stroke="currentColor" stroke-width="2" fill="none">
+                                    <path
+                                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                                    </path>
+                                </svg> <span data-i18n="call_btn_text">Call</span></a>
+                        </div>
+                        <!-- Electricity Board -->
+                        <div class="contact-card">
+                            <div class="contact-info">
+                                <h4 data-i18n="dept_electricity">Electricity Board</h4>
+                                <p>1912</p>
+                            </div>
+                            <a href="tel:1912" class="btn btn-call"><svg viewBox="0 0 24 24" width="20" height="20"
+                                    stroke="currentColor" stroke-width="2" fill="none">
+                                    <path
+                                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                                    </path>
+                                </svg> <span data-i18n="call_btn_text">Call</span></a>
+                        </div>
+                        <!-- Animal Rescue -->
+                        <div class="contact-card">
+                            <div class="contact-info">
+                                <h4 data-i18n="dept_animal">Blue Cross (Animal Rescue)</h4>
+                                <p>044-22364959</p>
+                            </div>
+                            <a href="tel:04422364959" class="btn btn-call"><svg viewBox="0 0 24 24" width="20"
+                                    height="20" stroke="currentColor" stroke-width="2" fill="none">
+                                    <path
+                                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                                    </path>
+                                </svg> <span data-i18n="call_btn_text">Call</span></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-center mt-4" style="flex-direction: column; gap: 0.75rem;">
+                    <button class="btn btn-primary btn-block" onclick="navigate('track-page')"
+                        data-i18n="track_complaint">Track My Complaint</button>
+                    <button class="btn btn-outline btn-block" onclick="navigate('complaint-page')"
+                        data-i18n="new_complaint">Register New Complaint</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Track Complaint Page -->
+        <section id="track-page" class="page hidden">
+            <header class="app-header">
+                <h2 data-i18n="track_title">Track Complaint</h2>
+            </header>
+            <div class="container main-content">
+                <div class="card form-card">
+                    <div class="form-group">
+                        <label for="trackId" data-i18n="track_label">Enter Complaint ID</label>
+                        <div class="input-group">
+                            <input type="text" id="trackId" class="form-control" placeholder="e.g. GCMS-26-1234">
+                            <button type="button" class="btn btn-primary" id="trackBtn"
+                                data-i18n="track_btn">Track</button>
+                        </div>
+                        <span class="error-message" id="trackError" data-i18n="track_error">Please enter a valid
+                            Complaint ID</span>
+                    </div>
+                </div>
+
+                <!-- Status Result (hidden until searched) -->
+                <div id="trackResult" class="hidden">
+                    <div class="card" id="trackResultCard">
+                        <!-- Status Progress Steps -->
+                        <div class="status-progress">
+                            <div class="status-step" id="step-pending">
+                                <div class="step-circle">1</div>
+                                <div class="step-label" data-i18n="status_pending">Pending</div>
+                            </div>
+                            <div class="status-line" id="line-1"></div>
+                            <div class="status-step" id="step-inprogress">
+                                <div class="step-circle">2</div>
+                                <div class="step-label" data-i18n="status_inprogress">In Progress</div>
+                            </div>
+                            <div class="status-line" id="line-2"></div>
+                            <div class="status-step" id="step-completed">
+                                <div class="step-circle">3</div>
+                                <div class="step-label" data-i18n="status_completed">Completed</div>
+                            </div>
+                        </div>
+
+                        <!-- Complaint Details -->
+                        <div class="track-details" id="trackDetails">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Not Found Message -->
+                <div id="trackNotFound" class="hidden">
+                    <div class="card" style="text-align: center; padding: 2rem;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
+                        <h3 style="color: var(--text-dark); margin-bottom: 0.5rem;" data-i18n="not_found_title">
+                            Complaint Not Found</h3>
+                        <p style="color: var(--text-muted);" data-i18n="not_found_text">Please check your Complaint ID
+                            and try again.</p>
+                    </div>
+                </div>
+
+                <div class="flex-center mt-4" style="flex-direction: column; gap: 0.75rem;">
+                    <button class="btn btn-outline btn-block" onclick="navigate('complaint-page')"
+                        data-i18n="new_complaint">Register New Complaint</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. Complaint History Page -->
+        <section id="history-page" class="page hidden">
+            <header class="app-header">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2 data-i18n="history_title" style="margin: 0;">My Complaints</h2>
+                    <button class="btn" onclick="navigate('complaint-page')"
+                        style="background: rgba(255,255,255,0.2); color: white; padding: 0.4rem 0.8rem; font-size: 0.8rem;"
+                        data-i18n="new_short">+ New</button>
+                </div>
+            </header>
+            <div class="container main-content">
+                <div id="historyLoading" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                    Loading complaints...
+                </div>
+                <div id="historyEmpty" class="hidden" style="text-align: center; padding: 2rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
+                    <h3 style="color: var(--text-dark); margin-bottom: 0.5rem;" data-i18n="no_complaints">No Complaints
+                        Yet</h3>
+                    <p style="color: var(--text-muted);" data-i18n="no_complaints_text">You haven't submitted any
+                        complaints.</p>
+                    <button class="btn btn-primary" onclick="navigate('complaint-page')" style="margin-top: 1rem;"
+                        data-i18n="submit_first">Submit Your First Complaint</button>
+                </div>
+                <div id="historyList" class="hidden">
+                    <!-- Complaint cards injected here -->
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/translations.js"></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+
+</html>

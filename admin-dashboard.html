@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Garbage Monitoring</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            background-color: #f4f7f6;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #2e7d32;
+            padding-bottom: 10px;
+        }
+
+        .dashboard-header h2 {
+            color: #2e7d32;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .controls input,
+        .controls select {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #2e7d32;
+            color: white;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        /* 12-hour timeout highlight */
+        .urgent-row {
+            background-color: #ffebee !important;
+            color: #c62828;
+        }
+
+        .urgent-row td {
+            border-bottom: 1px solid #ffcdd2;
+        }
+
+        .media-preview img,
+        .media-preview video {
+            max-width: 50px;
+            max-height: 50px;
+            border-radius: 4px;
+            cursor: pointer;
+            object-fit: cover;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            display: inline-block;
+        }
+
+        .status-Pending {
+            background-color: #f57c00;
+        }
+
+        .status-InProgress {
+            background-color: #1976d2;
+        }
+
+        .status-Completed {
+            background-color: #388e3c;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .btn-view {
+            background-color: #0288d1;
+        }
+
+        .btn-logout {
+            background-color: #d32f2f;
+        }
+
+        .btn-inprogress {
+            background-color: #1976d2;
+        }
+
+        .btn-complete {
+            background-color: #388e3c;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .pagination button {
+            padding: 6px 12px;
+            border: 1px solid #2e7d32;
+            background: white;
+            color: #2e7d32;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .pagination button:disabled {
+            background: #eee;
+            border-color: #ccc;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 60%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .modal-body p {
+            margin: 8px 0;
+        }
+
+        .modal-media {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .modal-media img,
+        .modal-media video {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            object-fit: contain;
+            background: #eee;
+        }
+
+        .modal-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+        }
+
+        /* ===== RESPONSIVE STYLES ===== */
+
+        /* Header */
+        header .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            flex-wrap: wrap;
+        }
+
+        header .header-container h1 {
+            font-size: 1.2rem;
+            text-align: center;
+            margin: 0;
+            color: white;
+        }
+
+        header .header-container .logo {
+            width: 45px;
+            height: 45px;
+        }
+
+        /* Tablet (768px and below) */
+        @media (max-width: 768px) {
+            .dashboard-container {
+                margin: 10px;
+                padding: 15px;
+                border-radius: 6px;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .dashboard-header h2 {
+                font-size: 1.1rem;
+            }
+
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .controls input,
+            .controls select {
+                width: 100%;
+                padding: 10px;
+                font-size: 14px;
+            }
+
+            /* Scrollable table */
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            th,
+            td {
+                padding: 8px 10px;
+                font-size: 13px;
+            }
+
+            .modal-content {
+                width: 90%;
+                margin: 10% auto;
+                padding: 15px;
+            }
+
+            .modal-media {
+                flex-direction: column;
+            }
+
+            .modal-media img,
+            .modal-media video {
+                max-height: 200px;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+            }
+
+            .modal-actions .btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            header .header-container h1 {
+                font-size: 1rem;
+            }
+
+            header .header-container .logo {
+                width: 35px;
+                height: 35px;
+            }
+        }
+
+        /* Mobile (480px and below) */
+        @media (max-width: 480px) {
+            .dashboard-container {
+                margin: 0;
+                padding: 10px;
+                border-radius: 0;
+                box-shadow: none;
+            }
+
+            .dashboard-header h2 {
+                font-size: 1rem;
+            }
+
+            .btn-logout {
+                width: 100%;
+                padding: 10px;
+            }
+
+            th,
+            td {
+                padding: 6px 8px;
+                font-size: 12px;
+            }
+
+            .status-badge {
+                font-size: 10px;
+                padding: 3px 6px;
+            }
+
+            .media-preview img,
+            .media-preview video {
+                max-width: 35px;
+                max-height: 35px;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 5% auto;
+                padding: 12px;
+                max-height: 90vh;
+            }
+
+            .modal-content h2 {
+                font-size: 1.1rem;
+            }
+
+            .modal-body p {
+                font-size: 13px;
+                word-break: break-word;
+            }
+
+            .pagination {
+                gap: 5px;
+                font-size: 13px;
+            }
+
+            .pagination button {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+
+            header .header-container {
+                padding: 8px 10px;
+            }
+
+            header .header-container h1 {
+                font-size: 0.85rem;
+            }
+
+            header .header-container .logo {
+                width: 30px;
+                height: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-container">
+            <img src="assets/tn_gov_logo.png" alt="TN Gov" class="logo left-logo">
+            <h1>Admin Dashboard</h1>
+            <img src="assets/madurai_corp_logo.png" alt="Madurai Corp" class="logo right-logo">
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h2>Complaint List</h2>
+            <button class="btn btn-logout" id="logoutBtn">Logout</button>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="searchId" placeholder="Search by Complaint ID...">
+            <select id="filterStatus">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+            </select>
+            <select id="sortDate">
+                <option value="desc">Newest First</option>
+                <option value="asc">Oldest First</option>
+            </select>
+        </div>
+
+        <table id="complaintsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Mobile</th>
+                    <th>Location</th>
+                    <th>Date & Time</th>
+                    <th>Media</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Rows injected here -->
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            <button id="prevBtn" disabled>Previous</button>
+            <span id="pageInfo">Page 1</span>
+            <button id="nextBtn" disabled>Next</button>
+        </div>
+    </div>
+
+    <!-- Complaint Details Modal -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeModalBtn">&times;</span>
+            <h2>Complaint Details</h2>
+            <div class="modal-body" id="modalBody">
+                <!-- Details injected here -->
+            </div>
+            <div class="modal-actions" id="modalActions">
+                <!-- Action buttons injected here -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, db } from './js/firebase-config.js';
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+        import { collection, getDocs, doc, updateDoc, orderBy, query, where } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+
+        // Protect Route
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = 'admin-login.html';
+            } else {
+                fetchComplaints(); // Load data only after auth confirmed
+            }
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            signOut(auth).then(() => {
+                window.location.href = 'admin-login.html';
+            });
+        });
+
+        let allComplaints = [];
+        let filteredComplaints = [];
+        let currentPage = 1;
+        const limit = 10;
+
+        async function fetchComplaints() {
+            try {
+                const q = query(collection(db, "complaints"), orderBy("submit_time", "desc"));
+                const querySnapshot = await getDocs(q);
+
+                allComplaints = [];
+                querySnapshot.forEach((doc) => {
+                    allComplaints.push({ id: doc.id, ...doc.data() });
+                });
+
+                applyFilters();
+            } catch (error) {
+                console.error("Error fetching complaints: ", error);
+            }
+        }
+
+        function applyFilters() {
+            const search = document.getElementById('searchId').value.toLowerCase();
+            const status = document.getElementById('filterStatus').value;
+            const sort = document.getElementById('sortDate').value;
+
+            filteredComplaints = allComplaints.filter(c => {
+                const matchesSearch = c.id.toLowerCase().includes(search);
+                const matchesStatus = status === 'All' || c.status === status;
+                return matchesSearch && matchesStatus;
+            });
+
+            if (sort === 'asc') {
+                filteredComplaints.reverse();
+            }
+
+            currentPage = 1;
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.querySelector('#complaintsTable tbody');
+            tbody.innerHTML = '';
+
+            const totalPages = Math.ceil(filteredComplaints.length / limit) || 1;
+            const startIndex = (currentPage - 1) * limit;
+            const paginatedData = filteredComplaints.slice(startIndex, startIndex + limit);
+
+            if (paginatedData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">No complaints found.</td></tr>';
+            } else {
+                const now = new Date();
+
+                paginatedData.forEach(c => {
+                    const submitDate = new Date(c.submit_time);
+                    const diffHours = Math.abs(now - submitDate) / 36e5;
+                    const isUrgent = diffHours > 12 && c.status !== 'Completed';
+
+                    const tr = document.createElement('tr');
+                    if (isUrgent) tr.classList.add('urgent-row');
+
+                    const statusClass = c.status.replace(" ", "");
+
+                    let mediaHtml = '';
+                    if (c.image_url) mediaHtml += `<img src="${c.image_url}" alt="Img">`;
+                    if (c.video_url) mediaHtml += `<video src="${c.video_url}"></video>`;
+
+                    tr.innerHTML = `
+                        <td>${c.id.substring(0, 6)}...</td>
+                        <td>${c.user_name}</td>
+                        <td>${c.mobile}</td>
+                        <td>${c.location || 'Unknown'}</td>
+                        <td>${submitDate.toLocaleString()}</td>
+                        <td class="media-preview">${mediaHtml || 'N/A'}</td>
+                        <td><span class="status-badge status-${statusClass}">${c.status}</span></td>
+                        <td><button class="btn btn-view" data-id="${c.id}">View</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Attach event listeners to new buttons
+                document.querySelectorAll('.btn-view').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        const complaint = allComplaints.find(x => x.id === id);
+                        viewDetails(complaint);
+                    });
+                });
+            }
+
+            // Update Pagination UI
+            document.getElementById('pageInfo').innerText = `Page ${currentPage} of ${totalPages}`;
+            document.getElementById('prevBtn').disabled = (currentPage <= 1);
+            document.getElementById('nextBtn').disabled = (currentPage >= totalPages);
+        }
+
+        function viewDetails(complaint) {
+            const submitDate = new Date(complaint.submit_time);
+            const now = new Date();
+            const diffMs = Math.abs(now - submitDate);
+            const diffHrs = Math.floor(diffMs / 36e5);
+            const diffMins = Math.floor((diffMs % 36e5) / 60000);
+
+            let html = `
+                <p><strong>Complaint ID (Firebase):</strong> ${complaint.id}</p>
+                <p><strong>User Name:</strong> ${complaint.user_name}</p>
+                <p><strong>Mobile:</strong> ${complaint.mobile}</p>
+                <p><strong>Address:</strong> ${complaint.address}</p>
+                <p><strong>Map Location:</strong> ${complaint.location}</p>
+                <p><strong>Description:</strong> ${complaint.description}</p>
+                <p><strong>Submission Time:</strong> ${submitDate.toLocaleString()}</p>
+                <p><strong>Time Passed:</strong> <span style="color: ${diffHrs > 12 && complaint.status !== 'Completed' ? 'red' : 'black'}; font-weight: bold;">${diffHrs} Hours, ${diffMins} Mins</span></p>
+                <p><strong>Current Status:</strong> ${complaint.status}</p>
+                
+                <div class="modal-media">
+            `;
+
+            if (complaint.image_url) html += `<div><h4>Image</h4><img src="${complaint.image_url}" alt="Complaint Image"></div>`;
+            if (complaint.video_url) html += `<div><h4>Video</h4><video src="${complaint.video_url}" controls></video></div>`;
+            if (!complaint.image_url && !complaint.video_url) html += `<p>No media attached.</p>`;
+
+            html += `</div>`;
+            document.getElementById('modalBody').innerHTML = html;
+
+            const actionsDiv = document.getElementById('modalActions');
+            actionsDiv.innerHTML = '';
+
+            if (complaint.status === 'Pending') {
+                const btnInProgress = document.createElement('button');
+                btnInProgress.className = 'btn btn-inprogress';
+                btnInProgress.innerText = 'Mark as In Progress';
+                btnInProgress.onclick = () => updateStatus(complaint.id, 'In Progress');
+                actionsDiv.appendChild(btnInProgress);
+            }
+            if (complaint.status === 'Pending' || complaint.status === 'In Progress') {
+                const btnCompleted = document.createElement('button');
+                btnCompleted.className = 'btn btn-complete';
+                btnCompleted.innerText = 'Mark as Completed';
+                btnCompleted.onclick = () => updateStatus(complaint.id, 'Completed');
+                actionsDiv.appendChild(btnCompleted);
+            }
+
+            document.getElementById('detailsModal').style.display = 'block';
+        }
+
+        async function updateStatus(id, newStatus) {
+            if (!confirm(`Are you sure you want to mark this complaint as ${newStatus}?`)) return;
+
+            try {
+                const complaintRef = doc(db, "complaints", id);
+                await updateDoc(complaintRef, { status: newStatus });
+
+                alert('Status updated successfully');
+                document.getElementById('detailsModal').style.display = 'none';
+                fetchComplaints(); // Refresh data
+            } catch (err) {
+                console.error('Error updating status:', err);
+                alert('Failed to update status in Firebase.');
+            }
+        }
+
+        // Event Listeners
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            document.getElementById('detailsModal').style.display = 'none';
+        });
+
+        document.getElementById('searchId').addEventListener('input', applyFilters);
+        document.getElementById('filterStatus').addEventListener('change', applyFilters);
+        document.getElementById('sortDate').addEventListener('change', applyFilters);
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentPage > 1) { currentPage--; renderTable(); }
+        });
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            const totalPages = Math.ceil(filteredComplaints.length / limit);
+            if (currentPage < totalPages) { currentPage++; renderTable(); }
+        });
+    </script>
+</body>
+
+</html>
